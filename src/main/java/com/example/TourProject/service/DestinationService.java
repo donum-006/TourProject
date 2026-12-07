@@ -1,10 +1,15 @@
 package com.example.TourProject.service;
 
 import com.example.TourProject.dmo.Destination;
+import com.example.TourProject.dto.DestinationDTO;
+import com.example.TourProject.exceptions.DestinationNotFoundException;
+import com.example.TourProject.mapper.APIMapper;
 import com.example.TourProject.repository.DestinationRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class DestinationService {
@@ -13,18 +18,52 @@ public class DestinationService {
     public DestinationService(DestinationRepository destinationRepository) {
         this.destinationRepository = destinationRepository;
     }
-    public Iterable<Destination> findAllDestinations() {
-        return destinationRepository.findAll();
+    // search by id
+    public DestinationDTO findById(Long id) {
+       Destination destination = destinationRepository.findById(id)
+               .orElseThrow(() -> new DestinationNotFoundException(id));
+       return APIMapper.INSTANCE.entityToDTO(destination);
     }
-    public List<Destination> findByCategory(String category) {
-        return destinationRepository.findByCategory(category);
+    // search by category or state
+    public List<DestinationDTO> findDestinationsByCategoryOrState(
+            String category,
+            String state) {
+        List<Destination> destinations = destinationRepository.findByCategoryOrState(category,state);
+        List<DestinationDTO> result = new ArrayList<>();
+        if (destinations != null) {
+            for (Destination d : destinations) {
+                result.add(APIMapper.INSTANCE.entityToDTO(d));
+            }
+        }
+        return result;
     }
-    public List<Destination> findByName(String name) {
-        return destinationRepository.findByName(name);
-    }
-    public List<Destination> findByState(String state) {return destinationRepository.findByState(state);}
 
-    public Destination findById(Long id) {
-        return destinationRepository.findById(id).get();
+    // for saving the destination
+    public DestinationDTO saveDestination(DestinationDTO destinationDTO) {
+        Destination incomingDestination = APIMapper.INSTANCE.DTOToEntity(destinationDTO);
+        Destination storedDestination = destinationRepository.save(incomingDestination);
+        return APIMapper.INSTANCE.entityToDTO(storedDestination);
+
     }
+    // for updating destination
+    public DestinationDTO updateDestination(Long id,DestinationDTO dto) {
+        Destination destinationToBeUpdated = destinationRepository.findById(id)
+                .orElseThrow(() -> new DestinationNotFoundException(id));
+        APIMapper.INSTANCE.updateDestinationEntityFromDestinationDTO(dto,destinationToBeUpdated);
+        Destination savedUpdate = destinationRepository.save(destinationToBeUpdated);
+        return APIMapper.INSTANCE.entityToDTO(savedUpdate);
+
+    }
+
+    // for deleting destination
+
+    public void deleteDestination(Long id) {
+        Destination destinationToBeDeleted  = destinationRepository.findById(id)
+                .orElseThrow(() ->new DestinationNotFoundException(id));
+        destinationRepository.delete(destinationToBeDeleted);
+    }
+
+
+
 }
+

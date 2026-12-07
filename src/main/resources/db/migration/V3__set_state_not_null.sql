@@ -1,0 +1,2 @@
+ALTER TABLE destinations
+    ALTER COLUMN state SET NOT NULL;
