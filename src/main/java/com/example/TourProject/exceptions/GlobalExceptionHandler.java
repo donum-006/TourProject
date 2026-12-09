@@ -1,10 +1,13 @@
 package com.example.TourProject.exceptions;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Instant;
 import java.util.LinkedHashMap;
@@ -34,6 +37,21 @@ public class GlobalExceptionHandler {
                 .reduce((a,b) -> a + "; " + b)
                 .orElse("Validation Failed");
         return buildErrorResponse(HttpStatus.BAD_REQUEST,message);
+    }
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<Map<String,Object>> handleResponseStatus(ResponseStatusException e) {
+        HttpStatus status = HttpStatus.valueOf(e.getStatusCode().value());
+        return buildErrorResponse(status, e.getReason());
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<Map<String,Object>> handleUnreadableBody(HttpMessageNotReadableException e) {
+        return buildErrorResponse(HttpStatus.BAD_REQUEST, "Malformed JSON request body");
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<Map<String,Object>> handleDataIntegrity(DataIntegrityViolationException e) {
+        return buildErrorResponse(HttpStatus.CONFLICT, "Database constraint violation");
     }
     // helper method
     private ResponseEntity<Map<String,Object>> buildErrorResponse(

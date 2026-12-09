@@ -10,11 +10,11 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/destination")
-public class TourController {
+public class DestinationController {
 
     private final DestinationService destinationService;
 
-    public TourController(DestinationService destinationService) {
+    public DestinationController(DestinationService destinationService) {
         this.destinationService = destinationService;
     }
     // search by id
