@@ -1,5 +1,5 @@
 server:
-  port: 8080
+  port: ${PORT:8080}
   servlet:
     context-path: /api/tour
 
@@ -15,11 +15,11 @@ management:
 
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5433/tour_db
-    username: kena
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/tour_db}
+    username: ${DB_USERNAME:kena}
     password: ${DB_PASSWORD}
   jpa:
-    show-sql: true
+    show-sql: ${SHOW_SQL:false}
     hibernate:
       ddl-auto: validate
     properties:
@@ -31,4 +31,4 @@ spring:
 
 logging:
   level:
-    org.hibernate.SQL: debug
+    org.hibernate.SQL: ${HIBERNATE_SQL_LOG:warn}
